@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PricePulse{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h2 class="section-title">Your Watchlist</h2>
+
+    {% if watchlist_items %}
+    <div class="watchlist-grid">
+        {% for watch, bottle in watchlist_items %}
+        <a href="{{ url_for('main.bottle_detail', bottle_id=bottle.id) }}" class="watchlist-card">
+            <div class="card-image">
+                {% if bottle.image_url %}
+                <img src="{{ bottle.image_url }}" alt="{{ bottle.name }}" loading="lazy">
+                {% else %}
+                <div class="card-image-placeholder">No Image</div>
+                {% endif %}
+            </div>
+            <div class="card-info">
+                <h3 class="card-name">{{ bottle.name }}</h3>
+                {% if bottle.distillery %}
+                <p class="card-distillery">{{ bottle.distillery }}</p>
+                {% endif %}
+            </div>
+            <button class="btn btn-sm btn-remove-watch" data-bottle-id="{{ bottle.id }}"
+                    onclick="event.preventDefault(); removeFromWatchlist({{ bottle.id }}, this);"
+                    title="Remove from watchlist">&times;</button>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">&#127867;</div>
+        <p>Your watchlist is empty.</p>
+        <p class="empty-hint">Search for a bottle above and add it to your watchlist to track price changes and get notified when it goes on sale.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

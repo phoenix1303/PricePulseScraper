@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Not Found - PricePulse{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <h1>404</h1>
+    <p>The page you're looking for doesn't exist.</p>
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+</section>
+{% endblock %}

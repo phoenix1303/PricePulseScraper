@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications - PricePulse{% endblock %}
+
+{% block content %}
+<section class="notifications-section">
+    <h2>Notifications</h2>
+
+    {% if notifications %}
+    <ul class="notification-list">
+        {% for notif in notifications %}
+        <li class="notification-item {% if not notif.is_read %}unread{% endif %}">
+            <div class="notif-message">{{ notif.message }}</div>
+            <div class="notif-meta">
+                <span class="notif-date">{{ notif.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                {% if notif.auction_url %}
+                <a href="{{ notif.auction_url }}" target="_blank" rel="noopener" class="notif-link">View Auction</a>
+                {% endif %}
+                {% if notif.bottle %}
+                <a href="{{ url_for('main.bottle_detail', bottle_id=notif.bottle.id) }}" class="notif-link">View Bottle</a>
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">
+        <p>No notifications yet.</p>
+        <p class="empty-hint">Add bottles to your watchlist to get notified when they go on sale at auction.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Profile - PricePulse{% endblock %}
+
+{% block content %}
+<section class="profile-section">
+    <h2>Your Profile</h2>
+    <div class="profile-card">
+        <div class="profile-avatar">{{ current_user.username[0]|upper }}</div>
+        <div class="profile-details">
+            <p><strong>Username:</strong> {{ current_user.username }}</p>
+            <p><strong>Email:</strong> {{ current_user.email }}</p>
+            <p><strong>Member since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
