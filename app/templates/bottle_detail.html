@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ bottle.name }} - PricePulse{% endblock %}
+
+{% block content %}
+<section class="bottle-detail">
+    <div class="bottle-header">
+        <div class="bottle-image">
+            {% if bottle.image_url %}
+            <img src="{{ bottle.image_url }}" alt="{{ bottle.name }}">
+            {% else %}
+            <div class="bottle-image-placeholder">No Image Available</div>
+            {% endif %}
+        </div>
+        <div class="bottle-info">
+            <h1>{{ bottle.name }}</h1>
+            {% if bottle.distillery %}
+            <p class="bottle-meta"><strong>Distillery:</strong> {{ bottle.distillery }}</p>
+            {% endif %}
+            {% if bottle.age_statement %}
+            <p class="bottle-meta"><strong>Age:</strong> {{ bottle.age_statement }}</p>
+            {% endif %}
+            {% if bottle.region %}
+            <p class="bottle-meta"><strong>Region:</strong> {{ bottle.region }}</p>
+            {% endif %}
+            {% if bottle.bottle_type %}
+            <p class="bottle-meta"><strong>Type:</strong> {{ bottle.bottle_type }}</p>
+            {% endif %}
+            {% if bottle.description %}
+            <p class="bottle-description">{{ bottle.description }}</p>
+            {% endif %}
+            <div class="bottle-actions">
+                {% if is_watched %}
+                <button class="btn btn-secondary" id="watch-btn"
+                        onclick="toggleWatchlist({{ bottle.id }}, true)">
+                    Remove from Watchlist
+                </button>
+                {% else %}
+                <button class="btn btn-primary" id="watch-btn"
+                        onclick="toggleWatchlist({{ bottle.id }}, false)">
+                    Add to Watchlist
+                </button>
+                {% endif %}
+                {% if bottle.source_url %}
+                <a href="{{ bottle.source_url }}" target="_blank" rel="noopener"
+                   class="btn btn-outline">View on {{ bottle.source }}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="price-chart-section">
+        <h2>Price History</h2>
+        <div class="chart-container">
+            <canvas id="priceChart"></canvas>
+        </div>
+        <div id="no-sales-message" class="empty-state hidden">
+            <p>No sale records found for this bottle yet.</p>
+        </div>
+    </div>
+
+    <div class="sales-table-section">
+        <h2>Sale Records</h2>
+        <table class="sales-table" id="sales-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Price</th>
+                    <th>Auction House</th>
+                    <th>Link</th>
+                </tr>
+            </thead>
+            <tbody id="sales-tbody"></tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const bottleId = {{ bottle.id }};
+
+    fetch(`/api/bottle/${bottleId}/sales`)
+        .then(r => r.json())
+        .then(data => {
+            const sales = data.sales || [];
+
+            if (sales.length === 0) {
+                document.getElementById('no-sales-message').classList.remove('hidden');
+                document.getElementById('sales-table').classList.add('hidden');
+                return;
+            }
+
+            // Build chart
+            const labels = sales.map(s => {
+                const d = new Date(s.date);
+                return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            });
+            const prices = sales.map(s => s.price);
+
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Sale Price (USD)',
+                        data: prices,
+                        borderColor: '#c8553d',
+                        backgroundColor: 'rgba(200, 85, 61, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#c8553d',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `$${ctx.parsed.y.toLocaleString()}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Sale Date' },
+                            ticks: { maxRotation: 45 }
+                        },
+                        y: {
+                            title: { display: true, text: 'Price (USD)' },
+                            ticks: {
+                                callback: v => '$' + v.toLocaleString()
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Build table
+            const tbody = document.getElementById('sales-tbody');
+            sales.forEach(s => {
+                const row = document.createElement('tr');
+                const d = new Date(s.date);
+                const dateStr = d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                row.innerHTML = `
+                    <td>${dateStr}</td>
+                    <td>$${s.price.toLocaleString()}</td>
+                    <td>${s.auction_house}</td>
+                    <td>${s.auction_url ? `<a href="${s.auction_url}" target="_blank" rel="noopener">View</a>` : '-'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        });
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PricePulse - Track Whisky Auction Prices</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-body">
+    <div class="landing-page">
+        <div class="landing-hero">
+            <h1 class="landing-title">PricePulse</h1>
+            <p class="landing-tagline">Never miss your favorite bottle at a good price!</p>
+            <p class="landing-sub">Track whisky auction prices, build your watchlist, and get alerts when your bottles go on sale.</p>
+        </div>
+
+        <div class="landing-forms">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Log In</button>
+                <button class="auth-tab" data-tab="register">Register</button>
+            </div>
+
+            <form class="auth-form" id="login-form" action="{{ url_for('auth.login') }}" method="POST">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Log In</button>
+            </form>
+
+            <form class="auth-form hidden" id="register-form" action="{{ url_for('auth.register') }}" method="POST">
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" name="username" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" name="password" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <span class="footer-brand">PricePulse</span>
+            <span class="footer-email">pricepulse@gmail.com</span>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const target = tab.dataset.tab;
+                document.getElementById('login-form').classList.toggle('hidden', target !== 'login');
+                document.getElementById('register-form').classList.toggle('hidden', target !== 'register');
+            });
+        });
+    </script>
+</body>
+</html>
